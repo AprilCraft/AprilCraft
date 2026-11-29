@@ -29,7 +29,7 @@ jobs:
 
             # Using single echo statements to avoid SSH heredoc injection bugs
             echo "GalleryFolderPath=wwwroot/images/gallery" > /opt/projects/aprilcraft/.env.production
-            echo "APP_DOMAIN=aprilcraft.157.173.112.19.nip.io" >> /opt/projects/aprilcraft/.env.production
+            echo "APP_DOMAIN=aprilcraft.${{ secrets.VPS_HOST_IP }}.nip.io" >> /opt/projects/aprilcraft/.env.production
             
             # (Add additional secrets here if needed in the future)
 
