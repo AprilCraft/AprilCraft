@@ -28,8 +28,13 @@ jobs:
               { echo "ERROR: /opt/projects/aprilcraft is missing/unwritable by $USER, and $USER has no passwordless sudo on this host. As root, run: echo '$USER ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/$USER && chmod 440 /etc/sudoers.d/$USER"; exit 1; }
 
             # Using single echo statements to avoid SSH heredoc injection bugs
+            ROOT_DOMAIN="${{ secrets.ROOT_DOMAIN }}"
+            if [ -z "$ROOT_DOMAIN" ]; then
+              ROOT_DOMAIN="${{ secrets.VPS_HOST_IP }}.nip.io"
+            fi
             echo "GalleryFolderPath=wwwroot/images/gallery" > /opt/projects/aprilcraft/.env.production
-            echo "APP_DOMAIN=aprilcraft.${{ secrets.VPS_HOST_IP }}.nip.io" >> /opt/projects/aprilcraft/.env.production
+            echo "ROOT_DOMAIN=$ROOT_DOMAIN" >> /opt/projects/aprilcraft/.env.production
+            echo "APP_DOMAIN=aprilcraft.$ROOT_DOMAIN" >> /opt/projects/aprilcraft/.env.production
             
             # (Add additional secrets here if needed in the future)
 
