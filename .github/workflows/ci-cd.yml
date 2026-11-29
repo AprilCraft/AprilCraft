@@ -1,4 +1,4 @@
-name: Deploy to VPS
+﻿name: Deploy to VPS
 
 on:
   push:
@@ -18,9 +18,15 @@ jobs:
           host: ${{ secrets.VPS_HOST_IP }}
           username: ${{ secrets.VPS_USERNAME }}
           key: ${{ secrets.VPS_SSH_KEY }}
+          script_stop: true
           script: |
-            mkdir -p /opt/projects/aprilcraft
-            
+            # Create the target directory without assuming root; fall back to
+            # passwordless sudo and fail with a clear, actionable message
+            # instead of a bare "Permission denied" if neither works.
+            mkdir -p /opt/projects/aprilcraft 2>/dev/null || \
+              (sudo -n mkdir -p /opt/projects/aprilcraft && sudo -n chown -R "$USER:$USER" /opt/projects/aprilcraft) || \
+              { echo "ERROR: /opt/projects/aprilcraft is missing/unwritable by $USER, and $USER has no passwordless sudo on this host. As root, run: echo '$USER ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/$USER && chmod 440 /etc/sudoers.d/$USER"; exit 1; }
+
             # Using single echo statements to avoid SSH heredoc injection bugs
             echo "GalleryFolderPath=wwwroot/images/gallery" > /opt/projects/aprilcraft/.env.production
             echo "APP_DOMAIN=aprilcraft.157.173.112.19.nip.io" >> /opt/projects/aprilcraft/.env.production
@@ -42,6 +48,7 @@ jobs:
           host: ${{ secrets.VPS_HOST_IP }}
           username: ${{ secrets.VPS_USERNAME }}
           key: ${{ secrets.VPS_SSH_KEY }}
+          script_stop: true
           script: |
             cd /opt/projects/aprilcraft
             docker compose --env-file .env.production -f docker-compose.prod.yml up -d --build
