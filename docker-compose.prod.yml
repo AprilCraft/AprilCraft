@@ -16,6 +16,11 @@ services:
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.aprilcraft.rule=Host(`${APP_DOMAIN}`)"
+      - "traefik.http.routers.aprilcraft.entrypoints=web"
+      - "traefik.http.routers.aprilcraft-secure.rule=Host(`${APP_DOMAIN}`)"
+      - "traefik.http.routers.aprilcraft-secure.entrypoints=websecure"
+      - "traefik.http.routers.aprilcraft-secure.tls=true"
+      - "traefik.http.routers.aprilcraft-secure.tls.certresolver=letsencrypt"
       - "traefik.http.services.aprilcraft.loadbalancer.server.port=8080"
 
 volumes:
